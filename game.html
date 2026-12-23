@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌿 百草堂 · 配方闯关</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    body {
+      background: #f9f4e8;
+      color: #5b432b;
+      padding: 20px;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    .float-deco {
+      position: fixed;
+      opacity: 0.18;
+      font-size: 26px;
+      pointer-events: none;
+      animation: float 12s infinite ease-in-out;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(8deg); }
+    }
+    #container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      position: relative;
+      z-index: 2;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #7b5b3c;
+      font-size: 28px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #c8a078;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 6px;
+      transition: 0.2s;
+    }
+    .btn:hover {
+      background: #b08962;
+    }
+    .btn-success {
+      background: #78a860;
+    }
+    .info {
+      margin: 12px 0 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+    .score-text {
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .hidden {
+      display: none;
+    }
+    .combo-text {
+      color: #c45038;
+      font-weight: bold;
+      font-size: 20px;
+      animation: pop 0.6s ease-out forwards;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .medal {
+      font-size: 48px;
+      margin: 10px 0;
+    }
+    .title-name {
+      font-size: 22px;
+      color: #9b6b3a;
+      font-weight: bold;
+    }
+    .option-box {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .option-card {
+      padding: 16px;
+      border: 2px solid #e9ddcb;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .option-card:hover {
+      background: #f3e9da;
+    }
+    .question-box {
+      text-align: center;
+      margin: 10px 0;
+      font-size: 20px;
+      padding: 15px;
+      background: #f7eddf;
+      border-radius: 10px;
+    }
+    .herb-img {
+      width: 64px;
+      height: 64px;
+      vertical-align: middle;
+      margin-right: 8px;
+      object-fit: contain;
+    }
+    #catchGameBox {
+      width: 100%;
+      height: 380px;
+      background:#f0e6d8;
+      border-radius:12px;
+      position:relative;
+      overflow:hidden;
+      margin:10px 0;
+    }
+    .fall-item {
+      position:absolute;
+      width:50px;
+      height:50px;
+      text-align:center;
+    }
+    .fall-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .basket {
+      position:absolute;
+      bottom:10px;
+      width:90px;
+      height:50px;
+      font-size:36px;
+      text-align:center;
+    }
+    .ctrl-row {
+      display:flex;
+      justify-content:center;
+      gap:30px;
+      margin:10px 0;
+    }
+    .sort-top-bar {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom:16px;
+      font-size:18px;
+    }
+    .time-text {
+      color:#d85b5b;
+      font-weight:bold;
+    }
+    .trust-text {
+      color:#4f884f;
+      font-weight:bold;
+    }
+    .bubble {
+      background: #fff;
+      border: 2px solid #ddc8a8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size:16px;
+    }
+    .herb-click-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .herb-click-card {
+      width: 90px;
+      height: 110px;
+      background: #fff;
+      border: 2px solid #e9ddcb;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px;
+      transition:0.2s;
+    }
+    .herb-click-card:hover {
+      background:#f3e9da;
+    }
+    .herb-click-card.selected {
+      border-color:#78a860;
+      background:#e8f6dd;
+    }
+    .herb-click-card.done {
+      opacity:0.45;
+      cursor:not-allowed;
+    }
+    .herb-click-card img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      margin-bottom: 4px;
+    }
+    .basket-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+      gap: 16px;
+    }
+    .sort-basket {
+      height: 140px;
+      background: #f0e6d8;
+      border: 3px dashed #c8a078;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      cursor:pointer;
+      transition:0.2s;
+    }
+    .sort-basket:hover {
+      background:#e8ddca;
+    }
+    .basket-title {
+      font-size: 17px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .tip-pop {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 2px solid #78a860;
+      border-radius: 10px;
+      padding: 16px 24px;
+      z-index: 99;
+      font-size: 18px;
+      display: none;
+      max-width: 360px;
+    }
+    .book-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      z-index: 100;
+    }
+    .book-box {
+      background: #fff8f0;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      margin: 40px auto;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .book-title {
+      text-align:center;
+      font-size:24px;
+      margin-bottom:16px;
+      color:#7b5b3c;
+    }
+    .herb-item {
+      background:#fff;
+      padding:12px;
+      border-radius:8px;
+      margin-bottom:10px;
+      border:1px solid #e9ddcb;
+    }
+    .close-book {
+      display:block;
+      margin:16px auto 0;
+    }
+    .start-img {
+      width:140px;
+      height:auto;
+      margin:10px auto;
+      display:block;
+    }
+  </style>
+</head>
+<body>
+  <div class="float-deco" style="top:10%;left:8%;animation-delay:0s;">🌱</div>
+  <div class="float-deco" style="top:25%;right:10%;animation-delay:2s;">🍃</div>
+  <div class="float-deco" style="bottom:20%;left:12%;animation-delay:4s;">🌿</div>
+  <div class="float-deco" style="bottom:10%;right:8%;animation-delay:6s;">☘️</div>
+
+  <audio id="bgmAudio" src="bgm.mp3" loop></audio>
+
+  <div id="container">
+    <h1>🌿 百草堂 · 配方闯关</h1>
+    <div class="info">
+      <div class="score-text">总分：<span id="totalScore">0</span></div>
+      <div id="stageTip">当前：第一关 识药辨效</div>
+      <div id="comboBox"></div>
+      <button class="btn" onclick="openBook()">📖 药材图鉴</button>
+      <button class="btn" id="muteBtn">🔊 音效开启</button>
+      <button class="btn" id="bgmBtn">🎵 BGM 开启</button>
+    </div>
+
+    <div id="page-start">
+      <div style="text-align:center;margin:30px 0;">
+        <img class="start-img" src="images/xiaotong.png" alt="小药童">
+        <p style="font-size:17px;margin-bottom:16px;">欢迎来到百草堂！你是一名见习药童<br>三关依次挑战：识药辨效 → 药圃接药（按键控制） → 接待客人对症配药<br>接住下落药材，学习中医药小知识！</p>
+        <button class="btn btn-success" onclick="startStage1()">开始闯关</button>
+      </div>
+    </div>
+
+    <div id="page-stage1" class="hidden">
+      <div class="question-box">
+        <div id="questionText"></div>
+      </div>
+      <div class="option-box" id="optionContainer"></div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn" onclick="restartStage1()">重玩本关</button>
+      </div>
+    </div>
+
+    <div id="page-stage2" class="hidden">
+      <div class="sort-top-bar">
+        <div>✅ 收集：<span id="catchGot">0</span> / 6</div>
+        <div class="time-text">⏱ 剩余：<span id="catchTime">30</span>s</div>
+        <div>❤️ 生命：<span id="catchLife">3</span></div>
+      </div>
+      <div id="catchGameBox">
+        <div class="basket" id="basket">🧺</div>
+      </div>
+      <div class="ctrl-row">
+        <button class="btn" id="btnLeft">← 左移</button>
+        <button class="btn" id="btnRight">右移 →</button>
+      </div>
+      <div style="text-align:center;margin-top:10px;">
+        <p>提示：电脑可用键盘 ← → 方向键；手机点上面两个按钮</p>
+        <button class="btn" onclick="restartStage2()">重玩本关</button>
+      </div>
+    </div>
+
+    <div id="page-stage3" class="hidden">
+      <div class="sort-top-bar">
+        <div>👤 客人：<span id="guestNo">1</span> / 3</div>
+        <div class="time-text">⏱ 剩余时间：<span id="timeLeft">60</span> 秒</div>
+        <div class="trust-text">🤍 信任值：<span id="trustVal">100</span></div>
+      </div>
+      <div class="bubble" id="guestBubble">客人：我容易上火，需要清热药材</div>
+      <div style="text-align:center;margin-bottom:10px;">先点击药材选中，再点击对应药篓提交分类！</div>
+      <div class="sort-area">
+        <div class="herb-click-wrap" id="clickHerbBox"></div>
+        <div class="basket-row">
+          <div class="sort-basket" data-basket="清热药">
+            <div class="basket-title">清热药</div>
+            <div>菊花、莲子心</div>
+          </div>
+          <div class="sort-basket" data-basket="补益药">
+            <div class="basket-title">补益药</div>
+            <div>枸杞、红枣、麦冬</div>
+          </div>
+          <div class="sort-basket" data-basket="消食药">
+            <div class="basket-title">消食药</div>
+            <div>山楂、陈皮</div>
+          </div>
+          <div class="sort-basket" data-basket="解表药">
+            <div class="basket-title">解表药</div>
+            <div>生姜</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn" onclick="restartStage3()">重玩本关</button>
+      </div>
+    </div>
+
+    <div id="page-finish" class="hidden">
+      <div style="text-align:center;margin:40px 0;">
+        <div class="medal" id="medalIcon"></div>
+        <h2>🎉 闯关完成！</h2>
+        <p class="title-name" id="rankTitle"></p>
+        <p style="font-size:18px;margin-top:10px;">最终得分：<span id="finalScore"></span></p>
+        <p style="margin:10px 0;">你已经学到不少中医药知识啦，可以打开图鉴复习</p>
+        <button class="btn btn-success" onclick="resetAllGame()">重新开始全部游戏</button>
+      </div>
+    </div>
+
+    <div class="tip-pop" id="tipBox"></div>
+  </div>
+
+  <div class="book-overlay" id="bookOverlay">
+    <div class="book-box">
+      <div class="book-title">📖 百草药材图鉴</div>
+      <div id="bookContent"></div>
+      <button class="btn close-book" onclick="closeBook()">关闭图鉴</button>
+    </div>
+  </div>
+
+<script>
+  let totalScore = 0;
+  let combo = 0;
+  let trust = 100;
+  let audioCtx = null;
+  let muted = false;
+  let bgmPlaying = true;
+
+  const bgmAudio = document.getElementById("bgmAudio");
+  const bgmBtn = document.getElementById("bgmBtn");
+  const muteBtn = document.getElementById("muteBtn");
+
+  muteBtn.onclick = () => {
+    muted = !muted;
+    muteBtn.innerText = muted ? "🔇 音效关闭" : "🔊 音效开启";
+  };
+  bgmBtn.onclick = () => {
+    bgmPlaying = !bgmPlaying;
+    if (bgmPlaying) {
+      bgmAudio.play().catch(e=>{});
+      bgmBtn.innerText = "🎵 BGM 开启";
+    } else {
+      bgmAudio.pause();
+      bgmBtn.innerText = "🎵 BGM 关闭";
+    }
+  };
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function playTone(freq, dur, type = "sine", gainVal = 0.2, delay = 0) {
+    if (muted) return;
+    initAudio();
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(gainVal, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  const playFlip = () => {
+    playTone(420, 0.06, "triangle", 0.08);
+    playTone(560, 0.05, "triangle", 0.06, 0.05);
+  };
+  const playCollect = () => {
+    playTone(988, 0.08, "square", 0.06);
+    playTone(1319, 0.10, "square", 0.06, 0.07);
+  };
+  const playCorrect = () => {
+    [523, 659, 784].forEach((f, i) => playTone(f, 0.12, "sine", 0.11, i * 0.08));
+  };
+  const playWrong = () => {
+    playTone(260, 0.15, "sawtooth", 0.08);
+    playTone(170, 0.20, "sawtooth", 0.08, 0.10);
+  };
+  const playLevelUp = () => {
+    [440, 554, 659, 880].forEach((f, i) => playTone(f, 0.14, "triangle", 0.11, i * 0.10));
+  };
+  const playWin = () => {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => playTone(f, 0.18, "sine", 0.11, i * 0.12));
+    [523, 659, 784].forEach(f => playTone(f, 0.5, "sine", 0.05, 0.48));
+  };
+
+  const guestList = [
+    { talk: "客人：我容易上火，眼睛干涩，需要清热药材", targetCat: "清热药" },
+    { talk: "客人：最近体虚乏力，想要补益类药材", targetCat: "补益药" },
+    { talk: "客人：吃多积食腹胀，需要消食药材", targetCat: "消食药" }
+  ];
+
+  const herbList = [
+    { name: "菊花", img: "images/juhua.png", effect: "清肝明目", category: "清热药", rare: false,
+      knowledge: "菊花，味甘苦，性微寒，能疏散风热、平肝明目，适合上火眼干。" },
+    { name: "枸杞", img: "images/gouqi.png", effect: "养肝明目", category: "补益药", rare: true,
+      knowledge: "枸杞性平，滋补肝肾、益精明目，日常泡水很适合用眼较多的人。" },
+    { name: "生姜", img: "images/shengjiang.png", effect: "温中散寒", category: "解表药", rare: false,
+      knowledge: "生姜性温，解表散寒、温中止呕，受凉风寒初期可以用来驱寒。" },
+    { name: "陈皮", img: "images/chenpi.png", effect: "理气健脾", category: "消食药", rare: false,
+      knowledge: "陈皮是晒干的橘子皮，理气健脾、燥湿化痰，帮助消化积食。" },
+    { name: "红枣", img: "images/hongzao.png", effect: "补中益气", category: "补益药", rare: false,
+      knowledge: "红枣味甘性温，补中益气、养血安神，是常用食补药材。" },
+    { name: "山楂", img: "images/shanzha.png", effect: "消食化积", category: "消食药", rare: false,
+      knowledge: "山楂酸甘微温，擅长消食化积，尤其适合肉食积滞。" },
+    { name: "莲子心", img: "images/lianzixin.png", effect: "清心降火", category: "清热药", rare: true,
+      knowledge: "莲子心味苦性寒，清心安神、泻火，适合心火旺盛心烦失眠。" },
+    { name: "麦冬", img: "images/maidong.png", effect: "养阴生津", category: "补益药", rare: false,
+      knowledge: "麦冬甘微苦微寒，养阴生津、润肺清心，适合口干燥咳。" }
+  ];
+
+  function showPage(id) {
+    ["page-start", "page-stage1", "page-stage2", "page-stage3", "page-finish"].forEach(p => {
+      document.getElementById(p).classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+  }
+  function updateScoreUI() {
+    document.getElementById("totalScore").innerText = totalScore;
+  }
+  function showCombo(text) {
+    document.getElementById("comboBox").innerHTML = `<div class="combo-text">${text}</div>`;
+    setTimeout(() => document.getElementById("comboBox").innerHTML = "", 700);
+  }
+  function showTip(text, delay = 2200) {
+    const tip = document.getElementById("tipBox");
+    tip.innerText = text;
+    tip.style.display = "block";
+    setTimeout(() => { tip.style.display = "none"; }, delay);
+  }
+  function getRank() {
+    if (totalScore >= 220) return { medal: "🥇", name: "百草小行家" };
+    else if (totalScore >= 150) return { medal: "🥈", name: "合格药童" };
+    else return { medal: "🥉", name: "见习药童" };
+  }
+
+  function openBook() {
+    const content = document.getElementById("bookContent");
+    content.innerHTML = "";
+    herbList.forEach(h => {
+      const div = document.createElement("div");
+      div.className = "herb-item";
+      div.innerHTML = `<img src="${h.img}" style="width:40px;vertical-align:middle;"> <strong>${h.name}</strong>【${h.category}】<br>功效：${h.effect}<br>科普：${h.knowledge}`;
+      content.appendChild(div);
+    });
+    document.getElementById("bookOverlay").style.display = "block";
+  }
+  function closeBook() {
+    document.getElementById("bookOverlay").style.display = "none";
+  }
+
+  let stage1Index = 0;
+  function startStage1() {
+    // 开始闯关时播放BGM
+    if(bgmPlaying) bgmAudio.play().catch(e=>{});
+    showPage("page-stage1");
+    document.getElementById("stageTip").innerText = "当前：第一关 识药辨效";
+    stage1Index = 0; combo = 0;
+    renderQuestion();
+  }
+  function renderQuestion() {
+    if (stage1Index >= herbList.length) {
+      playLevelUp();
+      setTimeout(() => { startStage2(); }, 800);
+      return;
+    }
+    const curHerb = herbList[stage1Index];
+    document.getElementById("questionText").innerHTML = `<img class="herb-img" src="${curHerb.img}"> ${curHerb.name} 的功效是？`;
+    let opts = [curHerb.effect];
+    while (opts.length < 4) {
+      const rnd = herbList[Math.floor(Math.random() * herbList.length)].effect;
+      if (!opts.includes(rnd)) opts.push(rnd);
+    }
+    opts = opts.sort(() => Math.random() - 0.5);
+    const container = document.getElementById("optionContainer");
+    container.innerHTML = "";
+    opts.forEach(opt => {
+      const div = document.createElement("div");
+      div.className = "option-card";
+      div.innerText = opt;
+      div.onclick = () => {
+        playFlip();
+        if (opt === curHerb.effect) {
+          combo++;
+          let add = 10 + (combo >= 3 ? 5 : 0);
+          totalScore += add;
+          updateScoreUI();
+          playCorrect();
+          showTip(`✅答对！小知识：${curHerb.knowledge}`);
+          if (combo >= 3) showCombo(`🔥连击 x${combo}！额外加分`);
+        } else {
+          combo = 0;
+          playWrong();
+          showTip("不对哦，可以之后打开图鉴学习");
+        }
+        stage1Index++;
+        renderQuestion();
+      };
+      container.appendChild(div);
+    });
+  }
+  function restartStage1() {
+    stage1Index = 0; combo = 0;
+    renderQuestion();
+  }
+
+  let catchTimer, spawnTimer, gameLoop;
+  let catchGot, catchLife, catchTime;
+  let basketX;
+  const box = document.getElementById("catchGameBox");
+  const basket = document.getElementById("basket");
+  function startStage2() {
+    showPage("page-stage2");
+    document.getElementById("stageTip").innerText = "当前：第二关 药圃接药（按键控制）";
+    catchGot = 0; catchLife = 3; catchTime = 30;
+    basketX = box.clientWidth / 2 - 45;
+    basket.style.left = basketX + "px";
+    document.getElementById("catchGot").innerText = catchGot;
+    document.getElementById("catchLife").innerText = catchLife;
+    document.getElementById("catchTime").innerText = catchTime;
+    clearInterval(catchTimer); clearInterval(spawnTimer); cancelAnimationFrame(gameLoop);
+    box.querySelectorAll(".fall-item").forEach(e => e.remove());
+
+    document.getElementById("btnLeft").onclick = () => moveBasket(-35);
+    document.getElementById("btnRight").onclick = () => moveBasket(35);
+    document.onkeydown = (e) => {
+      if (e.key === "ArrowLeft") moveBasket(-35);
+      if (e.key === "ArrowRight") moveBasket(35);
+    };
+
+    catchTimer = setInterval(() => {
+      catchTime--;
+      document.getElementById("catchTime").innerText = catchTime;
+      if (catchTime <= 0) endCatchGame(false);
+    }, 1000);
+    spawnTimer = setInterval(spawnItem, 900);
+    runCatchLoop();
+  }
+  function moveBasket(d) {
+    basketX = Math.max(0, Math.min(box.clientWidth - 90, basketX + d));
+    basket.style.left = basketX + "px";
+  }
+  function spawnItem() {
+    const div = document.createElement("div");
+    div.className = "fall-item";
+    const isPoison = Math.random() < 0.22;
+    if (isPoison) {
+      div.innerText = "☠️";
+      div.dataset.poison = "1";
+    } else {
+      const h = herbList[Math.floor(Math.random() * herbList.length)];
+      const img = document.createElement("img");
+      img.src = h.img;
+      div.appendChild(img);
+      div.dataset.herb = JSON.stringify(h);
+    }
+    div.style.left = Math.random() * (box.clientWidth - 50) + "px";
+    div.style.top = "-50px";
+    box.appendChild(div);
+  }
+  function runCatchLoop() {
+    const items = box.querySelectorAll(".fall-item");
+    items.forEach(it => {
+      let top = parseFloat(it.style.top || 0);
+      top += 3.2;
+      it.style.top = top + "px";
+      const bTop = box.clientHeight - 60;
+      const bLeft = basketX;
+      const bRight = basketX + 90;
+      const iLeft = parseFloat(it.style.left);
+      const iRight = iLeft + 50;
+      if (top >= bTop && top <= bTop + 40) {
+        if (!(iRight < bLeft || iLeft > bRight)) {
+          if (it.dataset.poison) {
+            catchLife--;
+            playWrong();
+            showTip("❌ 接到毒草！扣生命");
+            document.getElementById("catchLife").innerText = catchLife;
+            if (catchLife <= 0) endCatchGame(false);
+          } else {
+            const herb = JSON.parse(it.dataset.herb);
+            catchGot++;
+            const add = herb.rare ? 20 : 10;
+            totalScore += add;
+            updateScoreUI();
+            playCollect();
+            showTip(`✅ 收到【${herb.name}】功效：${herb.effect}，${herb.knowledge}`);
+            document.getElementById("catchGot").innerText = catchGot;
+            if (catchGot >= 6) endCatchGame(true);
+          }
+          it.remove();
+          return;
+        }
+      }
+      if (top > box.clientHeight) it.remove();
+    });
+    gameLoop = requestAnimationFrame(runCatchLoop);
+  }
+  function endCatchGame(win) {
+    clearInterval(catchTimer); clearInterval(spawnTimer); cancelAnimationFrame(gameLoop);
+    if (win) {
+      playLevelUp();
+      setTimeout(() => startStage3(), 600);
+    } else {
+      showTip("第二关失败，可以点重玩本关");
+    }
+  }
+  function restartStage2() {
+    startStage2();
+  }
+
+  let timer = null;
+  let timeLeft = 60;
+  let currentGuestIndex = 0;
+  let selectedHerbIndex = null;
+  function startStage3() {
+    showPage("page-stage3");
+    document.getElementById("stageTip").innerText = "当前：第三关 接待客人对症配药";
+    currentGuestIndex = 0;
+    selectedHerbIndex = null;
+    timeLeft = 60; trust = 100;
+    document.getElementById("guestNo").innerText = currentGuestIndex + 1;
+    document.getElementById("timeLeft").innerText = timeLeft;
+    document.getElementById("trustVal").innerText = trust;
+    setGuestText();
+    renderClickHerbs();
+    bindBasketClick();
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      timeLeft--;
+      document.getElementById("timeLeft").innerText = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        playWrong();
+        showTip("⏰ 时间到！可以点重玩本关");
+      }
+    }, 1000);
+  }
+  function setGuestText() {
+    const g = guestList[currentGuestIndex];
+    document.getElementById("guestBubble").innerText = g.talk;
+  }
+  function renderClickHerbs() {
+    const box = document.getElementById("clickHerbBox");
+    box.innerHTML = "";
+    herbList.forEach((herb, idx) => {
+      const card = document.createElement("div");
+      card.className = "herb-click-card";
+      card.dataset.index = idx;
+      card.innerHTML = `
+        <img src="${herb.img}">
+        <span>${herb.name}</span>
+      `;
+      card.onclick = () => {
+        playFlip();
+        document.querySelectorAll(".herb-click-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedHerbIndex = idx;
+      };
+      box.appendChild(card);
+    });
+  }
+  function bindBasketClick() {
+    const baskets = document.querySelectorAll(".sort-basket");
+    baskets.forEach(basket => {
+      basket.onclick = () => {
+        playFlip();
+        if (selectedHerbIndex === null) {
+          showTip("请先点击选择一味药材！");
+          return;
+        }
+        const herb = herbList[selectedHerbIndex];
+        const basketCategory = basket.dataset.basket;
+        const targetCat = guestList[currentGuestIndex].targetCat;
+        if (herb.category === basketCategory && basketCategory === targetCat) {
+          totalScore += 20;
+          updateScoreUI();
+          playCorrect();
+          showTip(`✅ 配药正确！${herb.name} 适合这位客人`);
+          selectedHerbIndex = null;
+          document.querySelectorAll(".herb-click-card").forEach(c => c.classList.remove("selected"));
+          currentGuestIndex++;
+          if (currentGuestIndex >= guestList.length) {
+            clearInterval(timer);
+            playWin();
+            setTimeout(() => {
+              const rank = getRank();
+              document.getElementById("finalScore").innerText = totalScore;
+              document.getElementById("medalIcon").innerText = rank.medal;
+              document.getElementById("rankTitle").innerText = rank.name;
+              showPage("page-finish");
+            }, 800);
+          } else {
+            document.getElementById("guestNo").innerText = currentGuestIndex + 1;
+            setGuestText();
+          }
+        } else {
+          trust = Math.max(0, trust - 10);
+          document.getElementById("trustVal").innerText = trust;
+          playWrong();
+          showTip("❌ 分类不对，客人不满意，信任下降！");
+          selectedHerbIndex = null;
+          document.querySelectorAll(".herb-click-card").forEach(c => c.classList.remove("selected"));
+        }
+      };
+    });
+  }
+  function restartStage3() {
+    if (timer) clearInterval(timer);
+    startStage3();
+  }
+
+  function resetAllGame() {
+    if (timer) clearInterval(timer);
+    totalScore = 0; combo = 0; trust = 100;
+    updateScoreUI();
+    showPage("page-start");
+  }
+</script>
+</body>
+</html>
